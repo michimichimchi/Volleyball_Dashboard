@@ -16,7 +16,7 @@ def seed_data():
             
             df_users = pd.DataFrame({"username": ["admin", "feld1", "feld2"],
                                      "password": [admin_pwd, feld1_pwd, feld2_pwd],
-                                     "role": ["Admin", "Schiedsrichter", "Schiedsrichter"]
+                                     "role": ["Admin", "Schiedsrichter1", "Schiedsrichter2"]
                                      })
             
             df_users.to_sql("users", con=engine, if_exists="append", index=False)

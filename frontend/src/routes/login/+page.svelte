@@ -1,3 +1,4 @@
+
 <svelte:head>
     <title>Login</title>
 </svelte:head>
@@ -8,12 +9,12 @@
         <p>Nur für Schiedsrichter</p>
 
         <form>
-            <label for="email">E-Mail</label>
+            <label for="username">Benutzer</label>
             <input
-                id="email"
-                name="email"
-                type="email"
-                autocomplete="email"
+                id="username"
+                name="username"
+                type="username"
+                autocomplete="username"
                 required
             />
 
