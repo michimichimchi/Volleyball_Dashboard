@@ -39,7 +39,7 @@ app = FastAPI(title="Volleyball_Dashboard", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.10.X:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://192.168.10.X:5173", "https://bug-free-space-happiness-x54759gggj6jf99r5-5173.app.github.dev"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -52,18 +52,20 @@ def healthcheck():
 @app.get("/api/leaderboard")
 def get_leaderboard(db: Session = Depends(get_db)):
     teams = db.query(Team).all()
-    matches = db.query(Match).filter(Match.phase == "Group A" OR "Group B").all()
+    matches = db.query(Match).filter(Match.phase.in_(["Group A", "Group B"])).all()
 
     points_map = {team.id: {"name": team.name, "points": 0} for team in teams}
 
     for match in matches:
-        if match.score1 > match.score2:
-            points_map[match.team1_id]["points"] += 3
-        elif match.score1 < match.score2:
-            points_map[match.team2_id]["points"] += 3
+        if match.score_team_a is None or match.score_team_b is None:
+            continue
+        if match.score_team_a > match.score_team_b:
+            points_map[match.team_a]["points"] += 3
+        elif match.score_team_a < match.score_team_b:
+            points_map[match.team_b]["points"] += 3
         else: # Unentschieden
-            points_map[match.team1_id]["points"] += 1
-            points_map[match.team2_id]["points"] += 1
+            points_map[match.team_a]["points"] += 1
+            points_map[match.team_b]["points"] += 1
 
     leaderboard = sorted(points_map.values(), key=lambda x: x["points"], reverse=True)
     return leaderboard
