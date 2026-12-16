@@ -1,3 +1,30 @@
+<script lang="ts">
+    import { goto } from '$app/navigation';
+    import { login } from '$lib/api';
+
+    let username = $state('');
+    let password = $state('');
+    let errorMessage = $state('');
+    let isLoading = $state(false);
+
+    async function handleSubmit(event: SubmitEvent) {
+        event.preventDefault();
+        errorMessage = '';
+        isLoading = true;
+
+        try {
+            await login(username, password);
+            await goto('/');
+        } catch (error) {
+            errorMessage = 
+                error instanceof Error
+                    ? error.message
+                    : 'Login fehlgeschlagen';
+        } finally {
+            isLoading = false;
+        }
+    }
+</script>
 
 <svelte:head>
     <title>Login</title>
@@ -8,12 +35,13 @@
         <h1>Login</h1>
         <p>Nur für Schiedsrichter</p>
 
-        <form>
+        <form onsubmit={handleSubmit}>
             <label for="username">Benutzer</label>
             <input
                 id="username"
                 name="username"
-                type="username"
+                type="text"
+                bind:value={username}
                 autocomplete="username"
                 required
             />
@@ -23,11 +51,17 @@
                 id="password"
                 name="password"
                 type="password"
+                bind:value={password}
                 autocomplete="current-password"
                 required
             />
 
-            <button type="submit">Anmelden</button>
+            <button type="submit" disabled={isLoading}>
+                {isLoading ? 'Wird angemeldet...' : 'Anmelden'}
+            </button>
+            {#if errorMessage}
+                <p class="error" role="alert">{errorMessage}</p>
+            {/if}
         </form>
     </section>
 </main>
@@ -46,6 +80,11 @@
         border-radius: 0.75rem;
         background: white;
         box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+    }
+
+    .error {
+        margin: 0;
+        color: #b91c1c;
     }
 
     form {
